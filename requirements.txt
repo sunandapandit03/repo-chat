@@ -1,0 +1,6 @@
+streamlit
+chromadb
+tokenizers<1
+google-genai
+python-dotenv
+pysqlite3-binary
