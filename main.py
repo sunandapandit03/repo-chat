@@ -47,8 +47,26 @@ collection.add(
 question = input("\nAsk a question about the repo: ")
 results = collection.query(query_texts=[question], n_results=3)
 
+from dotenv import load_dotenv
+from google import genai
+
+load_dotenv()
+llm = genai.Client()   # reads GEMINI_API_KEY from .env
+
+# put the top 3 chunks together, with their file names and line numbers
+context = ""
 for i in range(3):
     info = results["metadatas"][0][i]
-    print("\n--- Match", i + 1, ":", info["file"],
-          "lines", info["start"], "to", info["end"])
-    print(results["documents"][0][i][:300])
+    text = results["documents"][0][i]
+    context += "[" + info["file"] + ", lines " + str(info["start"]) + "-" + str(info["end"]) + "]\n"
+    context += text + "\n\n"
+
+prompt = (
+    "You answer questions about a code repository.\n"
+    "Use ONLY the code below. After each fact, cite the file and lines like [flood.py, lines 1-30].\n"
+    "If the answer is not in the code, say: I could not find this in the repo.\n\n"
+    "CODE:\n" + context +
+    "QUESTION: " + question
+)
+answer = llm.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
+print("\n" + answer.text)
