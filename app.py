@@ -13,7 +13,20 @@ from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
-llm = genai.Client()
+
+# look for the key in .env (your laptop) first, then in Streamlit Secrets (the server)
+api_key = os.getenv("GEMINI_API_KEY")
+if not api_key:
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        api_key = None
+
+if not api_key:
+    st.error("Gemini API key not found. Add GEMINI_API_KEY in the app's Secrets.")
+    st.stop()
+
+llm = genai.Client(api_key=api_key)
 
 EXTENSIONS = (".py", ".js", ".ts", ".html", ".css", ".java", ".cpp")
 SKIP = [".git", "node_modules", "venv", "__pycache__"]
